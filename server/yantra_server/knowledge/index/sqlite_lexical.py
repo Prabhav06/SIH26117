@@ -44,7 +44,7 @@ class SQLiteLexicalIndex:
         section: str,
         is_latest: bool,
     ) -> None:
-        from .lexical import tokenize
+        from .tokens import tokenize
 
         self.writer().execute(
             "INSERT INTO chunks VALUES(?,?,?,?,?,?,?,?,?,?,?)",
@@ -102,7 +102,7 @@ class SQLiteLexicalIndex:
                 "SELECT chunk_id,document_id,title,body,page,section,doc_type,"
                 "bm25(chunks,0,0,0,1,1,?,0,0,0,0,1) AS score FROM chunks WHERE "
                 + " AND ".join(where)
-                + " ORDER BY score LIMIT ?",
+                + " ORDER BY score, chunk_id LIMIT ?",
                 [max(0.0, float(tag_boost)), *values, min(limit, 10000)],
             ).fetchall()
         return [
@@ -125,3 +125,4 @@ class SQLiteLexicalIndex:
     def delete_document(self, document_id: str) -> None:
         self.writer().execute("DELETE FROM chunks WHERE document_id=?", (document_id,))
         self.commit()
+
